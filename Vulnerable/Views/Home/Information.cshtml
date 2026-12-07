@@ -1,0 +1,27 @@
+@model MysteryBoxStore.Vulnerable.Services.StoreInformationPage
+
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<section class="container py-5">
+    <nav aria-label="Breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+            <li class="breadcrumb-item active" aria-current="page">@Model.Title</li>
+        </ol>
+    </nav>
+
+    <article class="card mx-auto" style="max-width: 860px;">
+        <div class="card-body p-4 p-md-5">
+            <p class="text-uppercase fw-bold text-purple mb-2">MysteryBoxStore</p>
+            <h1 class="mb-3">@Model.Title</h1>
+            <p class="lead">@Model.Intro</p>
+            @foreach (var paragraph in Model.Paragraphs)
+            {
+                <p>@paragraph</p>
+            }
+            <a asp-controller="Product" asp-action="Index" class="btn btn-primary mt-2">Khám phá sản phẩm</a>
+        </div>
+    </article>
+</section>

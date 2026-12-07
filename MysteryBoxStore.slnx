@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="MysteryBoxStore.Secure/MysteryBoxStore.Secure.csproj" />
+  <Project Path="MysteryBoxStore.Vulnerable/MysteryBoxStore.Vulnerable.csproj" />
+</Solution>

@@ -1,0 +1,155 @@
+@using Microsoft.AspNetCore.Mvc.ViewFeatures
+
+@{
+    var tempData = ViewContext.TempData;
+}
+
+@if (tempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show flash-message" role="alert" data-auto-dismiss="5000">
+        <i class="fas fa-check-circle me-2"></i>
+        <span>@tempData["Success"]</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (tempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show flash-message" role="alert" data-auto-dismiss="8000">
+        <i class="fas fa-exclamation-circle me-2"></i>
+        <span>@tempData["Error"]</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (tempData["Warning"] != null)
+{
+    <div class="alert alert-warning alert-dismissible fade show flash-message" role="alert" data-auto-dismiss="6000">
+        <i class="fas fa-exclamation-triangle me-2"></i>
+        <span>@tempData["Warning"]</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (tempData["Info"] != null)
+{
+    <div class="alert alert-info alert-dismissible fade show flash-message" role="alert" data-auto-dismiss="5000">
+        <i class="fas fa-info-circle me-2"></i>
+        <span>@tempData["Info"]</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<!-- Toast Container for JavaScript-triggered notifications -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastContainer" style="z-index: 1080;"></div>
+
+<style>
+.flash-message {
+    border: none;
+    border-radius: 0.5rem;
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+    animation: slideDown 0.3s ease-out;
+}
+
+.flash-message.alert-success {
+    background: linear-gradient(135deg, var(--color-emerald-600) 0%, var(--color-emerald-700) 100%);
+    color: white;
+}
+
+.flash-message.alert-danger {
+    background: linear-gradient(135deg, #dc3545 0%, #b02a37 100%);
+    color: white;
+}
+
+.flash-message.alert-warning {
+    background: linear-gradient(135deg, #ffc107 0%, #e0a800 100%);
+    color: #212529;
+}
+
+.flash-message.alert-info {
+    background: linear-gradient(135deg, #0dcaf0 0%, #0aa2c0 100%);
+    color: #212529;
+}
+
+@@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.toast {
+    border: none;
+    border-radius: 0.5rem;
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+    min-width: 280px;
+}
+
+.toast-header {
+    border: none;
+    border-radius: 0.5rem 0.5rem 0 0;
+}
+
+.toast-body {
+    padding: 0.75rem 1rem;
+}
+
+.toast.bg-success,
+.toast.bg-danger,
+.toast.bg-warning,
+.toast.bg-info {
+    color: white;
+}
+</style>
+
+<script>
+// Auto-dismiss flash messages
+document.addEventListener('DOMContentLoaded', function() {
+    const flashMessages = document.querySelectorAll('.flash-message[data-auto-dismiss]');
+    flashMessages.forEach(function(msg) {
+        const delay = parseInt(msg.dataset.autoDismiss) || 5000;
+        setTimeout(function() {
+            const bsAlert = bootstrap.Alert.getOrCreateInstance(msg);
+            bsAlert.close();
+        }, delay);
+    });
+});
+
+// Global toast function
+window.showToast = function(message, type = 'info', title = null) {
+    const container = document.getElementById('toastContainer');
+    if (!container) return;
+
+    const icons = {
+        success: 'fa-check-circle',
+        danger: 'fa-exclamation-circle',
+        warning: 'fa-exclamation-triangle',
+        info: 'fa-info-circle'
+    };
+
+    const toastId = 'toast-' + Date.now();
+    const toastHtml = `
+        <div id="${toastId}" class="toast bg-${type} text-white" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="5000">
+            <div class="toast-header bg-${type} text-white border-0">
+                ${title ? `<strong class="me-auto">${title}</strong>` : ''}
+                <i class="fas ${icons[type] || icons.info} me-2"></i>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+            <div class="toast-body">${message}</div>
+        </div>
+    `;
+
+    container.insertAdjacentHTML('beforeend', toastHtml);
+    const toastEl = document.getElementById(toastId);
+    const toast = new bootstrap.Toast(toastEl);
+    toast.show();
+
+    toastEl.addEventListener('hidden.bs.toast', function() {
+        toastEl.remove();
+    });
+};
+</script>

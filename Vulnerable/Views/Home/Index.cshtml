@@ -1,0 +1,89 @@
+﻿@model MysteryBoxStore.Vulnerable.Models.HomeIndexViewModel
+
+@{
+    ViewData["Title"] = "MysteryBoxStore - Cửa hàng Mystery Box";
+}
+
+<div class="container py-4 py-lg-5">
+    <section class="home-hero mb-5" aria-labelledby="homeHeroTitle">
+        <div class="home-hero__content">
+            <p class="home-hero__eyebrow">Món quà của những điều bất ngờ</p>
+            <h1 id="homeHeroTitle">Mở hộp bí ẩn,<br />khám phá niềm vui.</h1>
+            <p class="home-hero__description">
+                Mỗi Mystery Box là một trải nghiệm mới — chọn chủ đề bạn yêu thích và để điều bất ngờ bắt đầu.
+            </p>
+            <div class="home-hero__actions">
+                <a href="@Url.Action("Index", "Product")" class="btn btn-primary btn-lg">
+                    Khám phá sản phẩm <i class="fas fa-arrow-right ms-2" aria-hidden="true"></i>
+                </a>
+                <a href="#shopCategories" class="btn btn-outline-secondary btn-lg">Xem danh mục</a>
+            </div>
+            <p class="home-hero__note mb-0">
+                <i class="fas fa-box-open me-2" aria-hidden="true"></i>
+                Sáu chiếc hộp, vô vàn điều thú vị đang chờ bạn.
+            </p>
+        </div>
+        <div class="home-hero__art">
+            <img src="~/images/mystery-box-hero.svg"
+                 asp-append-version="true"
+                 width="680"
+                 height="520"
+                 alt="Hộp quà Mystery Box đang mở cùng những món đồ bất ngờ" />
+        </div>
+    </section>
+
+    <section id="shopCategories" class="mb-5" aria-labelledby="categoriesTitle">
+        <div class="section-heading mb-3">
+            <div>
+                <p class="section-eyebrow mb-1">Chọn điều bạn yêu thích</p>
+                <h2 id="categoriesTitle" class="h3 mb-0">Khám phá theo danh mục</h2>
+            </div>
+        </div>
+        <div class="row g-3 categories-row">
+            @foreach (var category in Model.Categories.Take(4))
+            {
+                <div class="col-6 col-lg-3">
+                    <a href="@Url.Action("Index", "Product", new { category = category.Id })" class="category-link">
+                        <div class="category-card h-100">
+                            <span class="category-icon" style="color: @category.Color;" aria-hidden="true">
+                                <i class="fas fa-gift"></i>
+                            </span>
+                            <h3 class="category-name mt-2">@category.Name</h3>
+                            <p class="category-count text-muted small">@category.Products.Count sản phẩm</p>
+                            <span class="category-card__action">Khám phá <i class="fas fa-arrow-right ms-1" aria-hidden="true"></i></span>
+                        </div>
+                    </a>
+                </div>
+            }
+        </div>
+    </section>
+
+    <section id="featuredProducts" class="mb-5" aria-labelledby="featuredTitle">
+        <div class="section-heading mb-3">
+            <div>
+                <p class="section-eyebrow mb-1">Tuyển chọn dành cho bạn</p>
+                <h2 id="featuredTitle" class="h3 mb-0">Những hộp được yêu thích</h2>
+            </div>
+            <a href="@Url.Action("Index", "Product")" class="section-heading__link">
+                Xem tất cả <i class="fas fa-arrow-right ms-1" aria-hidden="true"></i>
+            </a>
+        </div>
+        <div class="row g-4">
+            @foreach (var product in Model.FeaturedProducts)
+            {
+                <div class="col-12 col-sm-6 col-xl-4">
+                    @await Html.PartialAsync("_ProductCardPartial", product)
+                </div>
+            }
+        </div>
+    </section>
+
+    <section class="home-cta text-center" aria-labelledby="homeCtaTitle">
+        <p class="section-eyebrow mb-2">Sẵn sàng cho bất ngờ?</p>
+        <h2 id="homeCtaTitle" class="h3">Chiếc hộp tiếp theo có thể là của bạn.</h2>
+        <p class="text-gray-600 mb-4">Chọn một chủ đề, mở hộp và tận hưởng niềm vui khám phá.</p>
+        <a href="@Url.Action("Index", "Product")" class="btn btn-primary btn-lg">
+            <i class="fas fa-box-open me-2" aria-hidden="true"></i>Khám phá sản phẩm
+        </a>
+    </section>
+</div>

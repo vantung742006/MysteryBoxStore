@@ -1,0 +1,61 @@
+@model MysteryBoxStore.Vulnerable.Models.ViewModels.OrderDetailsViewModel
+
+@{
+    ViewData["Title"] = $"Đơn hàng {Model.Order.OrderCode}";
+}
+
+<section class="container py-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+        <div>
+            <p class="text-uppercase text-secondary small fw-semibold mb-2">Chi tiết đơn hàng</p>
+            <h1 class="h2 mb-0">@Model.Order.OrderCode</h1>
+        </div>
+        <a asp-controller="Profile" asp-action="Orders" class="btn btn-outline-secondary">Quay lại lịch sử đơn hàng</a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-12 col-lg-7">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h2 class="h5 mb-3">Sản phẩm</h2>
+                    @foreach (var item in Model.Order.OrderDetails)
+                    {
+                        <div class="d-flex justify-content-between gap-3 py-3 border-bottom">
+                            <div>
+                                <p class="fw-semibold mb-1">@item.ProductName</p>
+                                <p class="text-secondary small mb-0">@item.Quantity × @item.UnitPrice.ToString("N0")₫</p>
+                            </div>
+                            <span class="fw-semibold">@((item.Quantity * item.UnitPrice).ToString("N0"))₫</span>
+                        </div>
+                    }
+                    <div class="d-flex justify-content-between fw-bold fs-5 mt-3">
+                        <span>Tổng cộng</span>
+                        <span>@Model.Order.TotalAmount.ToString("N0")₫</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <aside class="col-12 col-lg-5">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h2 class="h5 mb-3">Thông tin nhận hàng</h2>
+                    <dl class="mb-0">
+                        <dt>Người nhận</dt>
+                        <dd>@Model.Order.RecipientName</dd>
+                        <dt>Số điện thoại</dt>
+                        <dd>@Model.Order.RecipientPhone</dd>
+                        <dt>Địa chỉ</dt>
+                        <dd>@Model.Order.RecipientAddress</dd>
+                        @if (!string.IsNullOrWhiteSpace(Model.Order.Notes))
+                        {
+                            <dt>Ghi chú</dt>
+                            <dd>@Model.Order.Notes</dd>
+                        }
+                        <dt>Ngày tạo</dt>
+                        <dd>@Model.Order.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</dd>
+                    </dl>
+                </div>
+            </div>
+        </aside>
+    </div>
+</section>

@@ -1,0 +1,80 @@
+:root {
+  --color-background: #fff9f0;
+  --color-text: #24201d;
+  --color-surface: #ffffff;
+
+  --color-primary-50: #fff7ed;
+  --color-primary-100: #ffedd5;
+  --color-primary-200: #fed7aa;
+  --color-primary-300: #fdba74;
+  --color-primary-400: #fb923c;
+  --color-primary-500: #f97316;
+  --color-primary-600: #ea580c;
+  --color-primary-700: #c2410c;
+  --color-primary-800: #9a3412;
+  --color-primary-900: #7c2d12;
+
+  --color-secondary-50: #faf5ff;
+  --color-secondary-100: #f3e8ff;
+  --color-secondary-200: #e9d5ff;
+  --color-secondary-300: #d8b4fe;
+  --color-secondary-400: #c084fc;
+  --color-secondary-500: #a855f7;
+  --color-secondary-600: #9333ea;
+  --color-secondary-700: #7e22ce;
+  --color-secondary-800: #6d28d9;
+  --color-secondary-900: #581c87;
+
+  /* Keep existing utility classes aligned with the Mystery Box palette. */
+  --color-emerald-50: var(--color-primary-50);
+  --color-emerald-100: var(--color-primary-100);
+  --color-emerald-200: var(--color-primary-200);
+  --color-emerald-300: var(--color-primary-300);
+  --color-emerald-400: var(--color-primary-400);
+  --color-emerald-500: var(--color-primary-500);
+  --color-emerald-600: var(--color-primary-600);
+  --color-emerald-700: var(--color-primary-700);
+  --color-emerald-800: var(--color-primary-800);
+  --color-emerald-900: var(--color-primary-900);
+
+  --color-orange-50: var(--color-primary-50);
+  --color-orange-100: var(--color-primary-100);
+  --color-orange-200: var(--color-primary-200);
+  --color-orange-300: var(--color-primary-300);
+  --color-orange-400: var(--color-primary-400);
+  --color-orange-500: var(--color-primary-500);
+  --color-orange-600: var(--color-primary-600);
+  --color-orange-700: var(--color-primary-700);
+  --color-orange-800: var(--color-primary-800);
+  --color-orange-900: var(--color-primary-900);
+
+  --color-gray-50: #fff9f0;
+  --color-gray-100: #f5f0e8;
+  --color-gray-200: #e8e1d8;
+  --color-gray-300: #d6cdc2;
+  --color-gray-400: #a59a8f;
+  --color-gray-500: #71675e;
+  --color-gray-600: #574e47;
+  --color-gray-700: #3a332e;
+  --color-gray-800: #24201d;
+  --color-gray-900: #1d1916;
+
+  --font-heading: "Rubik", sans-serif;
+  --font-body: "Nunito Sans", sans-serif;
+  --font-price: "JetBrains Mono", monospace;
+
+  --spacing-1: 0.25rem;
+  --spacing-2: 0.5rem;
+  --spacing-3: 0.75rem;
+  --spacing-4: 1rem;
+  --spacing-5: 1.5rem;
+  --spacing-6: 3rem;
+
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+
+  --shadow-sm: 0 1px 2px 0 rgba(36, 32, 29, 0.06);
+  --shadow-md: 0 4px 12px -2px rgba(36, 32, 29, 0.12);
+  --shadow-lg: 0 12px 28px -8px rgba(36, 32, 29, 0.18);
+}
