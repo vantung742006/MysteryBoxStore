@@ -1,0 +1,80 @@
+@model MysteryBoxStore.Secure.Models.ViewModels.AdminUserDetailsViewModel
+
+@{
+    ViewData["Title"] = "Chi tiết tài khoản";
+}
+
+<section class="container py-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+        <div>
+            <p class="text-uppercase text-secondary small fw-semibold mb-2">Quản trị / Tài khoản</p>
+            <h1 class="h2 mb-0">@Model.User.FullName</h1>
+        </div>
+        <a asp-action="Users" class="btn btn-outline-secondary">Quay lại tài khoản</a>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+            <dl class="row mb-0">
+                <dt class="col-sm-3">Email</dt><dd class="col-sm-9">@Model.User.Email</dd>
+                <dt class="col-sm-3">Điện thoại</dt><dd class="col-sm-9">@Model.User.Phone</dd>
+                <dt class="col-sm-3">Vai trò</dt><dd class="col-sm-9">@(Model.User.IsAdmin ? "Admin" : "Người dùng")</dd>
+                <dt class="col-sm-3">Trạng thái</dt><dd class="col-sm-9">@(Model.User.IsDeleted ? "Đã xóa mềm" : Model.User.IsActive ? "Đang hoạt động" : "Tạm khóa")</dd>
+                <dt class="col-sm-3">Ngày tạo</dt><dd class="col-sm-9">@Model.User.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</dd>
+            </dl>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-12 col-xl-6">
+            <h2 class="h4 mb-3">Đơn hàng</h2>
+            @if (Model.Orders.Count == 0)
+            {
+                <p class="text-secondary">Tài khoản chưa có đơn hàng.</p>
+            }
+            else
+            {
+                <div class="table-responsive card border-0 shadow-sm">
+                    <table class="table align-middle mb-0">
+                        <thead><tr><th scope="col">Mã đơn</th><th scope="col">Ngày</th><th scope="col">Tổng tiền</th></tr></thead>
+                        <tbody>
+                            @foreach (var order in Model.Orders)
+                            {
+                                <tr>
+                                    <td><a asp-action="OrderDetails" asp-route-id="@order.Id">@order.OrderCode</a></td>
+                                    <td>@order.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy")</td>
+                                    <td>@order.TotalAmount.ToString("N0")₫</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+        <div class="col-12 col-xl-6">
+            <h2 class="h4 mb-3">Nhật ký đăng nhập gần đây</h2>
+            @if (Model.LoginLogs.Count == 0)
+            {
+                <p class="text-secondary">Chưa có nhật ký đăng nhập.</p>
+            }
+            else
+            {
+                <div class="table-responsive card border-0 shadow-sm">
+                    <table class="table align-middle mb-0">
+                        <thead><tr><th scope="col">Thời điểm</th><th scope="col">Kết quả</th><th scope="col">IP</th></tr></thead>
+                        <tbody>
+                            @foreach (var log in Model.LoginLogs)
+                            {
+                                <tr>
+                                    <td>@log.AttemptedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td>@(log.IsSuccess ? "Thành công" : "Thất bại")</td>
+                                    <td>@log.IpAddress</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</section>

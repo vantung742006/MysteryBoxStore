@@ -1,0 +1,66 @@
+@model MysteryBoxStore.Secure.Models.ViewModels.AdminDashboardViewModel
+
+@{
+    ViewData["Title"] = "Quản trị";
+}
+
+<section class="container py-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+        <div>
+            <p class="text-uppercase text-secondary small fw-semibold mb-2">MysteryBoxStore</p>
+            <h1 class="h2 mb-0">Bảng điều khiển</h1>
+        </div>
+        <nav class="d-flex flex-wrap gap-2" aria-label="Điều hướng quản trị">
+            <a asp-action="Users" class="btn btn-outline-secondary">Tài khoản</a>
+            <a asp-action="Orders" class="btn btn-outline-secondary">Đơn hàng</a>
+            <a asp-action="LoginLogs" class="btn btn-outline-secondary">Nhật ký đăng nhập</a>
+        </nav>
+    </div>
+
+    <div class="row g-3 mb-5">
+        <div class="col-6 col-lg">
+            <div class="card border-0 shadow-sm h-100"><div class="card-body"><p class="text-secondary mb-1">Đang hoạt động</p><p class="h3 mb-0">@Model.ActiveUsers</p></div></div>
+        </div>
+        <div class="col-6 col-lg">
+            <div class="card border-0 shadow-sm h-100"><div class="card-body"><p class="text-secondary mb-1">Tạm khóa</p><p class="h3 mb-0">@Model.InactiveUsers</p></div></div>
+        </div>
+        <div class="col-6 col-lg">
+            <div class="card border-0 shadow-sm h-100"><div class="card-body"><p class="text-secondary mb-1">Đã xóa mềm</p><p class="h3 mb-0">@Model.DeletedUsers</p></div></div>
+        </div>
+        <div class="col-6 col-lg">
+            <div class="card border-0 shadow-sm h-100"><div class="card-body"><p class="text-secondary mb-1">Sản phẩm</p><p class="h3 mb-0">@Model.ProductCount</p></div></div>
+        </div>
+        <div class="col-6 col-lg">
+            <div class="card border-0 shadow-sm h-100"><div class="card-body"><p class="text-secondary mb-1">Đơn hàng</p><p class="h3 mb-0">@Model.OrderCount</p></div></div>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h4 mb-0">Đơn hàng gần đây</h2>
+        <a asp-action="Orders">Xem tất cả</a>
+    </div>
+    @if (Model.RecentOrders.Count == 0)
+    {
+        <p class="text-secondary">Chưa có đơn hàng.</p>
+    }
+    else
+    {
+        <div class="table-responsive card border-0 shadow-sm">
+            <table class="table align-middle mb-0">
+                <thead><tr><th scope="col">Mã đơn</th><th scope="col">Khách hàng</th><th scope="col">Ngày tạo</th><th scope="col">Tổng tiền</th><th scope="col"></th></tr></thead>
+                <tbody>
+                    @foreach (var order in Model.RecentOrders)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@order.OrderCode</td>
+                            <td>@order.UserName</td>
+                            <td>@order.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>@order.TotalAmount.ToString("N0")₫</td>
+                            <td class="text-end"><a asp-action="OrderDetails" asp-route-id="@order.Id">Chi tiết</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

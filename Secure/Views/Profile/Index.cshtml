@@ -1,0 +1,54 @@
+@model MysteryBoxStore.Secure.Models.ViewModels.ProfileViewModel
+
+@{
+    ViewData["Title"] = "Hồ sơ cá nhân";
+}
+
+<section class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-8">
+            <div class="mb-4">
+                <p class="text-uppercase text-secondary small fw-semibold mb-2">Tài khoản</p>
+                <h1 class="h2">Hồ sơ cá nhân</h1>
+                <p class="text-secondary mb-0">Cập nhật thông tin liên hệ và địa chỉ nhận hàng của bạn.</p>
+            </div>
+
+            @if (TempData["SuccessMessage"] is string successMessage)
+            {
+                <div class="alert alert-success" role="status">@successMessage</div>
+            }
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4 p-md-5">
+                    <form asp-controller="Profile" asp-action="Index" method="post" asp-antiforgery="false">
+                        @if (!ViewData.ModelState.IsValid)
+                        {
+                            <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+                        }
+                        <div class="mb-3">
+                            <label asp-for="FullName" class="form-label">Họ và tên</label>
+                            <input asp-for="FullName" class="form-control form-control-lg" autocomplete="name" aria-describedby="FullName-error" />
+                            <span asp-validation-for="FullName" id="FullName-error" class="text-danger"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="Email" class="form-label">Email</label>
+                            <input asp-for="Email" type="email" class="form-control form-control-lg" autocomplete="email" aria-describedby="Email-error" />
+                            <span asp-validation-for="Email" id="Email-error" class="text-danger"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="Phone" class="form-label">Số điện thoại</label>
+                            <input asp-for="Phone" type="tel" class="form-control form-control-lg" autocomplete="tel" aria-describedby="Phone-error" />
+                            <span asp-validation-for="Phone" id="Phone-error" class="text-danger"></span>
+                        </div>
+                        <div class="mb-4">
+                            <label asp-for="Address" class="form-label">Địa chỉ</label>
+                            <textarea asp-for="Address" class="form-control" rows="3" autocomplete="street-address" aria-describedby="Address-error"></textarea>
+                            <span asp-validation-for="Address" id="Address-error" class="text-danger"></span>
+                        </div>
+                        <button type="submit" class="btn btn-orange btn-lg">Lưu thay đổi</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

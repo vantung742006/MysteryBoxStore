@@ -1,0 +1,27 @@
+@model MysteryBoxStore.Secure.Models.Product
+
+@{
+    var imageUrl = Model.ImageUrl;
+}
+
+<div class="product-card">
+    <div class="product-image">
+        <img src="@imageUrl" alt="@Model.Name" class="product-img" loading="lazy" decoding="async" />
+    </div>
+    <div class="product-info">
+        <h2 class="product-name"><a href="@Url.Action("Details", "Product", new { id = Model.Id })">@Model.Name</a></h2>
+        <div class="product-category">
+            @if (Model.Category != null) {
+                <span class="badge badge-emerald">@Model.Category.Name</span>
+            }
+        </div>
+        <div class="product-price">
+            <span class="price">@Model.Price.ToString("N0")₫</span>
+        </div>
+    </div>
+    <div class="product-actions">
+        <a class="btn btn-primary btn-sm" href="@Url.Action("Details", "Product", new { id = Model.Id })" aria-label="Xem chi tiết @Model.Name">
+            <i class="fas fa-arrow-right me-1" aria-hidden="true"></i> Chi tiết
+        </a>
+    </div>
+</div>

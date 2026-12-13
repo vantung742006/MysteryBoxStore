@@ -1,0 +1,68 @@
+@model MysteryBoxStore.Secure.Models.ViewModels.RegisterViewModel
+
+@{
+    ViewData["Title"] = "Đăng ký";
+}
+
+<section class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-9 col-lg-7 col-xl-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4 p-md-5">
+                    <h1 class="h2 mb-2">Tạo tài khoản</h1>
+                    <p class="text-secondary mb-4">Đăng ký để lưu giỏ hàng và theo dõi đơn hàng Mystery Box.</p>
+
+                    <form asp-controller="Account" asp-action="Register" method="post" asp-antiforgery="false">
+                        @if (!ViewData.ModelState.IsValid)
+                        {
+                            <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+                        }
+
+                        <div class="mb-3">
+                            <label asp-for="FullName" class="form-label">Họ và tên</label>
+                            <input asp-for="FullName" class="form-control form-control-lg" autocomplete="name" aria-describedby="FullName-error" />
+                            <span asp-validation-for="FullName" id="FullName-error" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Email" class="form-label">Email</label>
+                            <input asp-for="Email" type="email" class="form-control form-control-lg" autocomplete="email" aria-describedby="Email-error" />
+                            <span asp-validation-for="Email" id="Email-error" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Password" class="form-label">Mật khẩu</label>
+                            <input asp-for="Password" type="password" class="form-control form-control-lg" autocomplete="new-password" aria-describedby="Password-error" />
+                            <span asp-validation-for="Password" id="Password-error" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="ConfirmPassword" class="form-label">Xác nhận mật khẩu</label>
+                            <input asp-for="ConfirmPassword" type="password" class="form-control form-control-lg" autocomplete="new-password" aria-describedby="ConfirmPassword-error" />
+                            <span asp-validation-for="ConfirmPassword" id="ConfirmPassword-error" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Phone" class="form-label">Số điện thoại <span class="text-secondary">(không bắt buộc)</span></label>
+                            <input asp-for="Phone" type="tel" class="form-control form-control-lg" autocomplete="tel" aria-describedby="Phone-error" />
+                            <span asp-validation-for="Phone" id="Phone-error" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="Address" class="form-label">Địa chỉ <span class="text-secondary">(không bắt buộc)</span></label>
+                            <textarea asp-for="Address" class="form-control" rows="3" autocomplete="street-address" aria-describedby="Address-error"></textarea>
+                            <span asp-validation-for="Address" id="Address-error" class="text-danger"></span>
+                        </div>
+
+                        <button type="submit" class="btn btn-orange btn-lg w-100">Đăng ký</button>
+                    </form>
+
+                    <p class="text-center mt-4 mb-0">
+                        Đã có tài khoản?
+                        <a asp-controller="Account" asp-action="Login">Đăng nhập</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

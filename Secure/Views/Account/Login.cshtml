@@ -1,0 +1,53 @@
+@model MysteryBoxStore.Secure.Models.ViewModels.LoginViewModel
+
+@{
+    ViewData["Title"] = "Đăng nhập";
+}
+
+<section class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-6 col-xl-5">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4 p-md-5">
+                    <h1 class="h2 mb-2">Chào mừng trở lại</h1>
+                    <p class="text-secondary mb-4">Đăng nhập để tiếp tục khám phá Mystery Box.</p>
+
+                    @if (TempData["SuccessMessage"] is string successMessage)
+                    {
+                        <div class="alert alert-success" role="status">@successMessage</div>
+                    }
+
+                    <form asp-controller="Account" asp-action="Login" method="post" asp-antiforgery="false">
+                        @if (!ViewData.ModelState.IsValid)
+                        {
+                            <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+                        }
+                        <input asp-for="ReturnUrl" type="hidden" />
+                        <input asp-for="PendingAction" type="hidden" />
+                        <input asp-for="PendingProductId" type="hidden" />
+                        <input asp-for="PendingQuantity" type="hidden" />
+
+                        <div class="mb-3">
+                            <label asp-for="Email" class="form-label">Email</label>
+                            <input asp-for="Email" type="email" class="form-control form-control-lg" autocomplete="username" aria-describedby="Email-error" />
+                            <span asp-validation-for="Email" id="Email-error" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="Password" class="form-label">Mật khẩu</label>
+                            <input asp-for="Password" type="password" class="form-control form-control-lg" autocomplete="current-password" aria-describedby="Password-error" />
+                            <span asp-validation-for="Password" id="Password-error" class="text-danger"></span>
+                        </div>
+
+                        <button type="submit" class="btn btn-orange btn-lg w-100">Đăng nhập</button>
+                    </form>
+
+                    <p class="text-center mt-4 mb-0">
+                        Chưa có tài khoản?
+                        <a asp-controller="Account" asp-action="Register">Đăng ký</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

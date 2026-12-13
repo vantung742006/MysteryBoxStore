@@ -1,0 +1,61 @@
+@using MysteryBoxStore.Secure.Models
+
+@{
+    var cartCount = ViewBag.CartCount is int count ? count : 0;
+}
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-emerald shadow-sm">
+    <div class="container">
+        <a class="navbar-brand fw-bold fs-4" href="@Url.Action("Index", "Home")">
+            <i class="fas fa-gift me-2"></i>MysteryBoxStore
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain" aria-controls="navbarMain" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarMain">
+            <!-- Search Form -->
+            <form class="d-flex ms-auto me-3 navbar-search" action="@Url.Action("Index", "Product")" method="get" role="search">
+                <div class="input-group input-group-sm">
+                    <input class="form-control" type="search" name="search" placeholder="Tìm kiếm sản phẩm..." aria-label="Search">
+                    <button class="btn btn-outline-light" type="submit"><i class="fas fa-search"></i></button>
+                </div>
+            </form>
+
+            <ul class="navbar-nav ms-auto align-items-center gap-1">
+                <!-- Cart Link -->
+                <li class="nav-item">
+                    <a class="nav-link position-relative" href="@Url.Action("Index", "Cart")" title="Giỏ hàng">
+                        <i class="fas fa-shopping-basket fs-5"></i>
+                        <span id="cart-count" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-orange @(cartCount == 0 ? "d-none" : string.Empty)">@cartCount</span>
+                    </a>
+                </li>
+
+                <!-- Auth Links -->
+                @await Html.PartialAsync("_AuthPartial")
+
+                <li class="nav-item d-none d-lg-block">
+                    <span class="nav-link" title="Ngôn ngữ: Tiếng Việt">
+                        <i class="fas fa-globe me-1"></i> VI
+                    </span>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Category Bar (sticky below navbar) -->
+<div class="category-bar bg-white border-bottom" id="categoryBar">
+    <div class="container">
+        <nav class="nav nav-pills nav-fill" aria-label="Categories">
+            <a class="nav-link active" href="@Url.Action("Index", "Home")"><i class="fas fa-home me-1"></i> Trang chủ</a>
+            <a class="nav-link" href="@Url.Action("Index", "Product")"><i class="fas fa-box-open me-1"></i> Tất cả sản phẩm</a>
+            @foreach (var category in ViewBag.Categories ?? new List<Category>()) {
+                <a class="nav-link text-truncate" href="@Url.Action("Index", "Product", new { category = category.Id })" style="color: @category.Color;">
+                    <i class="fas fa-@(category.Icon) me-1"></i> @category.Name
+                </a>
+            }
+        </nav>
+    </div>
+</div>

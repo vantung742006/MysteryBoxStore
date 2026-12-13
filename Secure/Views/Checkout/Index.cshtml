@@ -1,0 +1,85 @@
+@model MysteryBoxStore.Secure.Models.ViewModels.CheckoutViewModel
+
+@{
+    ViewData["Title"] = "Đặt hàng";
+}
+
+<section class="container py-5">
+    <div class="mb-4">
+        <p class="text-uppercase text-secondary small fw-semibold mb-2">Hoàn tất đơn hàng</p>
+        <h1 class="h2">Thông tin nhận hàng</h1>
+    </div>
+
+    <div class="row g-4 align-items-start">
+        <div class="col-12 col-lg-7">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <form asp-controller="Checkout" asp-action="PlaceOrder" method="post" asp-antiforgery="false">
+                        @if (!ViewData.ModelState.IsValid)
+                        {
+                            <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+                        }
+                        @if (Model.ProductId.HasValue)
+                        {
+                            <input asp-for="ProductId" type="hidden" />
+                            <input asp-for="Quantity" type="hidden" />
+                        }
+
+                        <div class="mb-3">
+                            <label asp-for="RecipientName" class="form-label">Họ tên người nhận</label>
+                            <input asp-for="RecipientName" class="form-control form-control-lg" autocomplete="name" aria-describedby="RecipientName-error" />
+                            <span asp-validation-for="RecipientName" id="RecipientName-error" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="RecipientPhone" class="form-label">Số điện thoại</label>
+                            <input asp-for="RecipientPhone" type="tel" class="form-control form-control-lg" autocomplete="tel" aria-describedby="RecipientPhone-error" />
+                            <span asp-validation-for="RecipientPhone" id="RecipientPhone-error" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="RecipientAddress" class="form-label">Địa chỉ nhận hàng</label>
+                            <textarea asp-for="RecipientAddress" class="form-control" rows="3" autocomplete="street-address" aria-describedby="RecipientAddress-error"></textarea>
+                            <span asp-validation-for="RecipientAddress" id="RecipientAddress-error" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="Notes" class="form-label">Ghi chú <span class="text-secondary">(không bắt buộc)</span></label>
+                            <textarea asp-for="Notes" class="form-control" rows="3" aria-describedby="Notes-error"></textarea>
+                            <span asp-validation-for="Notes" id="Notes-error" class="text-danger"></span>
+                        </div>
+
+                        <button type="submit" class="btn btn-orange btn-lg w-100">Đặt hàng</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <aside class="col-12 col-lg-5">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h2 class="h5 mb-4">Đơn hàng của bạn</h2>
+                    <div class="d-grid gap-3">
+                        @foreach (var item in Model.Items)
+                        {
+                            <div class="d-flex gap-3 align-items-center">
+                                <img src="@item.ImageUrl" alt="@item.ProductName" width="64" height="64" class="rounded object-fit-cover" loading="lazy" />
+                                <div class="flex-grow-1">
+                                    <p class="fw-semibold mb-1">@item.ProductName</p>
+                                    <p class="text-secondary small mb-0">@item.Quantity × @item.UnitPrice.ToString("N0")₫</p>
+                                </div>
+                                <span class="fw-semibold">@item.LineTotal.ToString("N0")₫</span>
+                            </div>
+                        }
+                    </div>
+                    <hr />
+                    <div class="d-flex justify-content-between fw-bold fs-5">
+                        <span>Tổng cộng</span>
+                        <span>@Model.TotalAmount.ToString("N0")₫</span>
+                    </div>
+                    <p class="text-secondary small mt-3 mb-0">Đây là đơn hàng minh họa, không thu tiền trực tuyến.</p>
+                </div>
+            </div>
+        </aside>
+    </div>
+</section>

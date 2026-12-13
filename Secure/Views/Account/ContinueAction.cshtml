@@ -1,0 +1,23 @@
+@model MysteryBoxStore.Secure.Models.ViewModels.LoginViewModel
+
+@{
+    ViewData["Title"] = "Tiếp tục thêm vào giỏ hàng";
+}
+
+<section class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4 p-md-5 text-center">
+                    <h1 class="h3 mb-3">Tiếp tục thao tác của bạn</h1>
+                    <p class="text-secondary">Bạn đã đăng nhập. Xác nhận để thêm sản phẩm vào giỏ hàng.</p>
+                    <form asp-controller="Cart" asp-action="Add" method="post" asp-antiforgery="false">
+                        <input type="hidden" name="ProductId" value="@Model.PendingProductId" />
+                        <input type="hidden" name="Quantity" value="@Model.PendingQuantity" />
+                        <button type="submit" class="btn btn-orange btn-lg">Thêm vào giỏ hàng</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

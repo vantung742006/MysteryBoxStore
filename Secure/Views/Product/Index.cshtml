@@ -1,0 +1,162 @@
+@model MysteryBoxStore.Secure.Models.ProductIndexViewModel
+
+@{
+    ViewData["Title"] = "Sản phẩm";
+    var hasFilters = Model.SelectedCategoryId.HasValue
+        || !string.IsNullOrWhiteSpace(Model.SearchTerm)
+        || Model.SortOrder != "name";
+}
+
+<div class="container py-5 product-catalog">
+    <header class="product-catalog__header mb-4">
+        <p class="product-catalog__eyebrow mb-2">Hộp quà bí ẩn, niềm vui bất ngờ</p>
+        <h1 class="display-5 fw-bold text-emerald mb-2">Khám phá sản phẩm</h1>
+        <p class="text-gray-600 mb-0">Tìm chiếc hộp phù hợp với sở thích của bạn.</p>
+    </header>
+
+    <section class="product-filter-panel card border-0 shadow-sm mb-4" aria-label="Tìm kiếm và lọc sản phẩm">
+        <div class="card-body">
+            <form method="get" asp-controller="Product" asp-action="Index" class="row g-3 align-items-end">
+                <div class="col-12 col-md-4">
+                    <label class="form-label fw-medium" for="productSearch">Tìm kiếm</label>
+                    <div class="input-group">
+                        <input id="productSearch" type="search" name="search" class="form-control" placeholder="Tên sản phẩm, mô tả..." value="@Model.SearchTerm">
+                        <button class="btn btn-emerald product-filter-submit" type="submit" aria-label="Tìm sản phẩm">
+                            <i class="fas fa-search" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-6 col-md-3">
+                    <label class="form-label fw-medium" for="categoryFilter">Danh mục</label>
+                    <select id="categoryFilter" name="category" class="form-select" onchange="this.form.submit()">
+                        <option value="" selected="@(!Model.SelectedCategoryId.HasValue)">Tất cả danh mục</option>
+                        @foreach (var category in Model.Categories)
+                        {
+                            <option value="@category.Id" selected="@(Model.SelectedCategoryId == category.Id)">@category.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-12 col-sm-6 col-md-3">
+                    <label class="form-label fw-medium" for="sortOrder">Sắp xếp</label>
+                    <select id="sortOrder" name="sort" class="form-select" onchange="this.form.submit()">
+                        <option value="name" selected="@(Model.SortOrder == "name")">Tên A-Z</option>
+                        <option value="newest" selected="@(Model.SortOrder == "newest")">Mới thêm</option>
+                        <option value="price-low-high" selected="@(Model.SortOrder == "price-low-high")">Giá thấp đến cao</option>
+                        <option value="price-high-low" selected="@(Model.SortOrder == "price-high-low")">Giá cao đến thấp</option>
+                    </select>
+                </div>
+                <div class="col-12 col-md-2 d-flex gap-2">
+                    <button class="btn btn-emerald flex-grow-1" type="submit">Áp dụng</button>
+                    @if (hasFilters)
+                    {
+                        <a href="@Url.Action("Index", "Product")" class="btn btn-outline-secondary" aria-label="Xóa bộ lọc" title="Xóa bộ lọc">
+                            <i class="fas fa-times" aria-hidden="true"></i>
+                        </a>
+                    }
+                </div>
+            </form>
+        </div>
+    </section>
+
+    @if (Model.Categories.Count > 0)
+    {
+        <nav class="product-category-filters mb-4" aria-label="Lọc theo danh mục">
+            <a href="@Url.Action("Index", "Product", new { search = Model.SearchTerm, sort = Model.SortOrder })"
+               class="product-category-chip @(Model.SelectedCategoryId.HasValue ? "" : "is-active")"
+               aria-current="@(!Model.SelectedCategoryId.HasValue ? "page" : null)">
+                Tất cả
+            </a>
+            @foreach (var category in Model.Categories)
+            {
+                var isActive = Model.SelectedCategoryId == category.Id;
+                <a href="@Url.Action("Index", "Product", new { category = category.Id, search = Model.SearchTerm, sort = Model.SortOrder })"
+                   class="product-category-chip @(isActive ? "is-active" : "")"
+                   style="--category-color: @category.Color"
+                   aria-current="@(isActive ? "page" : null)">
+                    <i class="fas fa-tag me-1" aria-hidden="true"></i>@category.Name
+                </a>
+            }
+        </nav>
+    }
+
+    <section aria-label="Danh sách sản phẩm" aria-live="polite">
+        <div class="product-results-summary mb-3">
+            <p class="mb-0 text-gray-600">
+                @if (Model.TotalProducts > 0)
+                {
+                    <span>Hiển thị <strong>@Model.FirstProductNumber-@Model.LastProductNumber</strong> trong <strong>@Model.TotalProducts</strong> sản phẩm</span>
+                }
+                else
+                {
+                    <span>Không có sản phẩm phù hợp</span>
+                }
+            </p>
+        </div>
+
+        @if (Model.Products.Any())
+        {
+            <div class="row g-4" id="productsGrid">
+                @foreach (var product in Model.Products)
+                {
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        @await Html.PartialAsync("_ProductCardPartial", product)
+                    </div>
+                }
+            </div>
+
+            @if (Model.TotalPages > 1)
+            {
+                <nav class="product-pagination mt-5" aria-label="Điều hướng trang sản phẩm">
+                    <ul class="pagination justify-content-center flex-wrap">
+                        <li class="page-item @(Model.PageNumber <= 1 ? "disabled" : "")">
+                            @if (Model.PageNumber > 1)
+                            {
+                                <a class="page-link" href="@Url.Action("Index", "Product", new { category = Model.SelectedCategoryId, search = Model.SearchTerm, sort = Model.SortOrder, page = Model.PageNumber - 1 })" aria-label="Trang trước">
+                                    <i class="fas fa-chevron-left" aria-hidden="true"></i><span class="ms-1">Trước</span>
+                                </a>
+                            }
+                            else
+                            {
+                                <span class="page-link"><i class="fas fa-chevron-left" aria-hidden="true"></i><span class="ms-1">Trước</span></span>
+                            }
+                        </li>
+                        @for (var pageNumber = 1; pageNumber <= Model.TotalPages; pageNumber++)
+                        {
+                            <li class="page-item @(pageNumber == Model.PageNumber ? "active" : "")">
+                                @if (pageNumber == Model.PageNumber)
+                                {
+                                    <span class="page-link" aria-current="page">@pageNumber</span>
+                                }
+                                else
+                                {
+                                    <a class="page-link" href="@Url.Action("Index", "Product", new { category = Model.SelectedCategoryId, search = Model.SearchTerm, sort = Model.SortOrder, page = pageNumber })">@pageNumber</a>
+                                }
+                            </li>
+                        }
+                        <li class="page-item @(Model.PageNumber >= Model.TotalPages ? "disabled" : "")">
+                            @if (Model.PageNumber < Model.TotalPages)
+                            {
+                                <a class="page-link" href="@Url.Action("Index", "Product", new { category = Model.SelectedCategoryId, search = Model.SearchTerm, sort = Model.SortOrder, page = Model.PageNumber + 1 })" aria-label="Trang tiếp theo">
+                                    <span class="me-1">Sau</span><i class="fas fa-chevron-right" aria-hidden="true"></i>
+                                </a>
+                            }
+                            else
+                            {
+                                <span class="page-link"><span class="me-1">Sau</span><i class="fas fa-chevron-right" aria-hidden="true"></i></span>
+                            }
+                        </li>
+                    </ul>
+                </nav>
+            }
+        }
+        else
+        {
+            <div class="product-empty-state text-center py-5">
+                <span class="product-empty-state__icon" aria-hidden="true"><i class="fas fa-box-open"></i></span>
+                <h2 class="h4 text-gray-800 mt-3">Chưa tìm thấy sản phẩm phù hợp</h2>
+                <p class="text-gray-600 mb-4">Hãy thử từ khóa khác hoặc xóa bộ lọc để xem toàn bộ sản phẩm.</p>
+                <a href="@Url.Action("Index", "Product")" class="btn btn-emerald">Xem tất cả sản phẩm</a>
+            </div>
+        }
+    </section>
+</div>
