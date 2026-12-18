@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
@@ -185,15 +185,6 @@ namespace MysteryBoxStore.Secure.Migrations
                     { 2, "#06B6D4", "cpu-chip", "Technology" },
                     { 3, "#F59E0B", "pencil", "Stationery" },
                     { 4, "#EC4899", "sparkles", "Collectibles" }
-                });
-
-            migrationBuilder.InsertData(
-                table: "Users",
-                columns: new[] { "Id", "Address", "CreatedAt", "Email", "FullName", "IsAdmin", "Password", "Phone" },
-                values: new object[,]
-                {
-                    { 1, "Admin Address", new DateTime(2026, 12, 6, 15, 22, 46, 284, DateTimeKind.Utc).AddTicks(5920), "admin@admin.local", "Admin User", true, "admin123", "0123456789" },
-                    { 2, "User Address", new DateTime(2026, 12, 6, 15, 22, 46, 284, DateTimeKind.Utc).AddTicks(6779), "user@test.local", "Test User", false, "user123", "0987654321" }
                 });
 
             migrationBuilder.InsertData(

@@ -71,7 +71,7 @@
                 var isActive = Model.SelectedCategoryId == category.Id;
                 <a href="@Url.Action("Index", "Product", new { category = category.Id, search = Model.SearchTerm, sort = Model.SortOrder })"
                    class="product-category-chip @(isActive ? "is-active" : "")"
-                   style="--category-color: @category.Color"
+                   style="--category-color: @category.SafeColor"
                    aria-current="@(isActive ? "page" : null)">
                     <i class="fas fa-tag me-1" aria-hidden="true"></i>@category.Name
                 </a>

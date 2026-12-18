@@ -4,6 +4,7 @@
     var currentProduct = Model.Product;
     ViewData["Title"] = currentProduct.Name;
     var imageUrl = currentProduct.ImageUrl;
+    var cspNonce = Context.Items["CspNonce"] as string;
 }
 
 <div class="container py-5">
@@ -61,7 +62,7 @@
                     <span class="text-muted small">128 đánh giá</span>
                 </div>
 
-                <form asp-controller="Cart" asp-action="Add" method="post" asp-antiforgery="false">
+                <form asp-controller="Cart" asp-action="Add" method="post">
                     <input type="hidden" name="ProductId" value="@currentProduct.Id" />
                     <div class="quantity-selector mb-4">
                         <label for="productQuantity" class="form-label fw-medium">Số lượng</label>
@@ -88,7 +89,7 @@
 
                 <hr class="my-4">
 
-                <div class="product-share mb-4">
+                <div class="product-share mb-4" data-share-title="@currentProduct.Name" data-share-text="@currentProduct.Description">
                     <h6 class="text-muted small mb-2">Chia sẻ</h6>
                     <div class="d-flex gap-2">
                         <button class="btn btn-link p-0 btn-sm text-gray-600" title="Facebook"><i class="fab fa-facebook-f fa-lg"></i></button>
@@ -138,7 +139,7 @@
 </div>
 
 @section Scripts {
-    <script>
+    <script nonce="@cspNonce">
         document.addEventListener('DOMContentLoaded', function() {
             // Quantity selector
             const minusBtn = document.querySelector('.quantity-btn.minus');
@@ -167,10 +168,13 @@
             document.querySelectorAll('.product-share .btn').forEach(btn => {
                 btn.addEventListener('click', function(e) {
                     e.preventDefault();
+                    const shareContent = document.querySelector('.product-share');
+                    const shareTitle = shareContent?.dataset.shareTitle ?? document.title;
+                    const shareText = shareContent?.dataset.shareText ?? '';
                     if (navigator.share) {
                         navigator.share({
-                            title: '@currentProduct.Name',
-                            text: '@currentProduct.Description',
+                            title: shareTitle,
+                            text: shareText,
                             url: window.location.href
                         });
                     } else {

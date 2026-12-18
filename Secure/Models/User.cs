@@ -5,7 +5,8 @@ public class User
     public int Id { get; set; }
     public string FullName { get; set; } = string.Empty;
     public string Email { get; set; } = string.Empty;
-    public string Password { get; set; } = string.Empty; // PLAINTEXT - VULNERABLE
+    // Stores the ASP.NET Core PasswordHasher encoded value in the existing Password column.
+    public string Password { get; set; } = string.Empty;
     public string Phone { get; set; } = string.Empty;
     public string Address { get; set; } = string.Empty;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;

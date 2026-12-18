@@ -57,11 +57,11 @@
                             <div class="d-flex flex-wrap justify-content-end gap-2">
                                 @if (!user.IsDeleted)
                                 {
-                                    <form asp-action="ToggleActive" method="post" asp-antiforgery="false">
+                                    <form asp-action="ToggleActive" method="post">
                                         <input type="hidden" name="id" value="@user.Id" />
                                         <button type="submit" class="btn btn-sm btn-outline-secondary">@(user.IsActive ? "Tạm khóa" : "Kích hoạt")</button>
                                     </form>
-                                    <form asp-action="SoftDelete" method="post" asp-antiforgery="false">
+                                    <form asp-action="SoftDelete" method="post">
                                         <input type="hidden" name="id" value="@user.Id" />
                                         <button type="submit" class="btn btn-sm btn-outline-danger">Xóa mềm</button>
                                     </form>

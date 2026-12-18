@@ -3,17 +3,30 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using MysteryBoxStore.Secure.Data;
 using MysteryBoxStore.Secure.Models;
 using MysteryBoxStore.Secure.Models.ViewModels;
+using MysteryBoxStore.Secure.Services;
 
 namespace MysteryBoxStore.Secure.Controllers;
 
 public class AccountController : BaseController
 {
-    public AccountController(MysteryBoxDbContext context) : base(context)
+    private readonly IPasswordHasher<User> _passwordHasher;
+    private readonly LoginAttemptLimiter _loginAttemptLimiter;
+    private readonly ILogger<AccountController> _logger;
+
+    public AccountController(
+        MysteryBoxDbContext context,
+        IPasswordHasher<User> passwordHasher,
+        LoginAttemptLimiter loginAttemptLimiter,
+        ILogger<AccountController> logger) : base(context)
     {
+        _passwordHasher = passwordHasher;
+        _loginAttemptLimiter = loginAttemptLimiter;
+        _logger = logger;
     }
 
     [AllowAnonymous]
@@ -43,11 +56,12 @@ public class AccountController : BaseController
         {
             FullName = model.FullName.Trim(),
             Email = email,
-            Password = model.Password,
+            Password = string.Empty,
             Phone = (model.Phone ?? string.Empty).Trim(),
             Address = (model.Address ?? string.Empty).Trim(),
             CreatedAt = DateTime.UtcNow
         };
+        user.Password = _passwordHasher.HashPassword(user, model.Password);
 
         _context.Users.Add(user);
         await _context.SaveChangesAsync();
@@ -74,34 +88,52 @@ public class AccountController : BaseController
     public async Task<IActionResult> Login(LoginViewModel model)
     {
         var email = (model.Email ?? string.Empty).Trim();
-        User? user = null;
-        if (ModelState.IsValid)
+        var ipAddress = Limit(HttpContext.Connection.RemoteIpAddress?.ToString() ?? string.Empty, 50);
+        if (!_loginAttemptLimiter.TryBeginAttempt(ipAddress, out var attempt, out var retryAfter))
         {
-            user = await _context.Users.SingleOrDefaultAsync(candidate => candidate.Email == email);
-        }
-
-        var isSuccess = user is not null &&
-                        user.IsActive &&
-                        !user.IsDeleted &&
-                        user.Password == model.Password;
-        _context.LoginLogs.Add(new LoginLog
-        {
-            UserId = user?.Id,
-            EmailAttempted = email.Length <= 200 ? email : email[..200],
-            IpAddress = Limit(HttpContext.Connection.RemoteIpAddress?.ToString() ?? string.Empty, 50),
-            UserAgent = Limit(Request.Headers.UserAgent.ToString(), 500),
-            IsSuccess = isSuccess,
-            AttemptedAt = DateTime.UtcNow
-        });
-        await _context.SaveChangesAsync();
-
-        if (!ModelState.IsValid)
-        {
+            _logger.LogWarning(
+                "Login request throttled for client IP {ClientIp}; retry after {RetryAfterSeconds} seconds",
+                ipAddress,
+                Math.Ceiling(retryAfter.TotalSeconds));
+            Response.StatusCode = StatusCodes.Status429TooManyRequests;
+            Response.Headers["Retry-After"] = Math.Ceiling(retryAfter.TotalSeconds).ToString(
+                System.Globalization.CultureInfo.InvariantCulture);
+            ModelState.AddModelError(string.Empty, "Email hoặc mật khẩu không chính xác. Vui lòng thử lại sau.");
             return View(model);
         }
 
+        using (attempt!)
+        {
+            User? user = null;
+            if (ModelState.IsValid)
+            {
+                user = await _context.Users.SingleOrDefaultAsync(candidate => candidate.Email == email);
+            }
+
+            var verificationResult = user is not null && user.IsActive && !user.IsDeleted
+                ? _passwordHasher.VerifyHashedPassword(user, user.Password, model.Password)
+                : PasswordVerificationResult.Failed;
+            var isSuccess = ModelState.IsValid && verificationResult != PasswordVerificationResult.Failed;
+
+            if (isSuccess && verificationResult == PasswordVerificationResult.SuccessRehashNeeded)
+            {
+                user!.Password = _passwordHasher.HashPassword(user, model.Password);
+            }
+
+            _context.LoginLogs.Add(new LoginLog
+            {
+                UserId = user?.Id,
+                EmailAttempted = email.Length <= 200 ? email : email[..200],
+                IpAddress = ipAddress,
+                UserAgent = string.Empty,
+                IsSuccess = isSuccess,
+                AttemptedAt = DateTime.UtcNow
+            });
+            await _context.SaveChangesAsync();
+
         if (!isSuccess || user is null)
         {
+            attempt!.Complete(succeeded: false);
             ModelState.AddModelError(string.Empty, "Email hoặc mật khẩu không chính xác.");
             return View(model);
         }
@@ -116,6 +148,7 @@ public class AccountController : BaseController
         await HttpContext.SignInAsync(
             CookieAuthenticationDefaults.AuthenticationScheme,
             new ClaimsPrincipal(identity));
+        attempt!.Complete(succeeded: true);
 
         if (model.PendingAction == "AddToCart" &&
             IsValidAddIntent(model.PendingProductId, model.PendingQuantity))
@@ -130,7 +163,8 @@ public class AccountController : BaseController
             return LocalRedirect(model.ReturnUrl!);
         }
 
-        return RedirectToAction("Index", "Home");
+            return RedirectToAction("Index", "Home");
+        }
     }
 
     [Authorize]

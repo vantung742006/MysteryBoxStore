@@ -14,7 +14,7 @@
         <div class="col-12 col-lg-7">
             <div class="card border-0 shadow-sm">
                 <div class="card-body p-4">
-                    <form asp-controller="Checkout" asp-action="PlaceOrder" method="post" asp-antiforgery="false">
+                    <form asp-controller="Checkout" asp-action="PlaceOrder" method="post">
                         @if (!ViewData.ModelState.IsValid)
                         {
                             <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>

@@ -52,7 +52,7 @@ public class MysteryBoxDbContext : DbContext
             entity.Property(e => e.FullName).IsRequired().HasMaxLength(100);
             entity.Property(e => e.Email).IsRequired().HasMaxLength(200);
             entity.HasIndex(e => e.Email).IsUnique();
-            entity.Property(e => e.Password).IsRequired().HasMaxLength(200); // Plaintext - VULNERABLE
+            entity.Property(e => e.Password).IsRequired().HasMaxLength(200);
             entity.Property(e => e.Phone).HasMaxLength(20);
             entity.Property(e => e.Address).HasMaxLength(500);
             entity.Property(e => e.IsActive).HasDefaultValue(true);
@@ -164,14 +164,6 @@ public class MysteryBoxDbContext : DbContext
         };
         modelBuilder.Entity<Product>().HasData(products);
 
-        // Users - PLAINTEXT PASSWORDS - VULNERABLE
-        var adminCreatedAt = new DateTime(2026, 12, 6, 15, 22, 46, 284, DateTimeKind.Utc).AddTicks(5920);
-        var testUserCreatedAt = new DateTime(2026, 12, 6, 15, 22, 46, 284, DateTimeKind.Utc).AddTicks(6779);
-        var users = new List<User>
-        {
-            new User { Id = 1, FullName = "Admin User", Email = "admin@admin.local", Password = "admin123", Phone = "0123456789", Address = "Admin Address", CreatedAt = adminCreatedAt, IsAdmin = true },
-            new User { Id = 2, FullName = "Test User", Email = "user@test.local", Password = "user123", Phone = "0987654321", Address = "User Address", CreatedAt = testUserCreatedAt, IsAdmin = false }
-        };
-        modelBuilder.Entity<User>().HasData(users);
+        // User accounts must be registered with a password hash; do not seed credentials.
     }
 }

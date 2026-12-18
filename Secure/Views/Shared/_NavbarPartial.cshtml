@@ -52,7 +52,7 @@
             <a class="nav-link active" href="@Url.Action("Index", "Home")"><i class="fas fa-home me-1"></i> Trang chủ</a>
             <a class="nav-link" href="@Url.Action("Index", "Product")"><i class="fas fa-box-open me-1"></i> Tất cả sản phẩm</a>
             @foreach (var category in ViewBag.Categories ?? new List<Category>()) {
-                <a class="nav-link text-truncate" href="@Url.Action("Index", "Product", new { category = category.Id })" style="color: @category.Color;">
+                <a class="nav-link text-truncate" href="@Url.Action("Index", "Product", new { category = category.Id })" style="color: @category.SafeColor;">
                     <i class="fas fa-@(category.Icon) me-1"></i> @category.Name
                 </a>
             }

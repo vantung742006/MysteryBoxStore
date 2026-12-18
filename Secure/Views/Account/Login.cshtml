@@ -17,7 +17,7 @@
                         <div class="alert alert-success" role="status">@successMessage</div>
                     }
 
-                    <form asp-controller="Account" asp-action="Login" method="post" asp-antiforgery="false">
+                    <form asp-controller="Account" asp-action="Login" method="post">
                         @if (!ViewData.ModelState.IsValid)
                         {
                             <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>

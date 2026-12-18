@@ -2,6 +2,7 @@
 
 @{
     var tempData = ViewContext.TempData;
+    var cspNonce = Context.Items["CspNonce"] as string;
 }
 
 @if (tempData["Success"] != null)
@@ -43,70 +44,7 @@
 <!-- Toast Container for JavaScript-triggered notifications -->
 <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastContainer" style="z-index: 1080;"></div>
 
-<style>
-.flash-message {
-    border: none;
-    border-radius: 0.5rem;
-    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
-    animation: slideDown 0.3s ease-out;
-}
-
-.flash-message.alert-success {
-    background: linear-gradient(135deg, var(--color-emerald-600) 0%, var(--color-emerald-700) 100%);
-    color: white;
-}
-
-.flash-message.alert-danger {
-    background: linear-gradient(135deg, #dc3545 0%, #b02a37 100%);
-    color: white;
-}
-
-.flash-message.alert-warning {
-    background: linear-gradient(135deg, #ffc107 0%, #e0a800 100%);
-    color: #212529;
-}
-
-.flash-message.alert-info {
-    background: linear-gradient(135deg, #0dcaf0 0%, #0aa2c0 100%);
-    color: #212529;
-}
-
-@@keyframes slideDown {
-    from {
-        opacity: 0;
-        transform: translateY(-20px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-.toast {
-    border: none;
-    border-radius: 0.5rem;
-    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
-    min-width: 280px;
-}
-
-.toast-header {
-    border: none;
-    border-radius: 0.5rem 0.5rem 0 0;
-}
-
-.toast-body {
-    padding: 0.75rem 1rem;
-}
-
-.toast.bg-success,
-.toast.bg-danger,
-.toast.bg-warning,
-.toast.bg-info {
-    color: white;
-}
-</style>
-
-<script>
+<script nonce="@cspNonce">
 // Auto-dismiss flash messages
 document.addEventListener('DOMContentLoaded', function() {
     const flashMessages = document.querySelectorAll('.flash-message[data-auto-dismiss]');
@@ -124,27 +62,49 @@ window.showToast = function(message, type = 'info', title = null) {
     const container = document.getElementById('toastContainer');
     if (!container) return;
 
-    const icons = {
-        success: 'fa-check-circle',
-        danger: 'fa-exclamation-circle',
-        warning: 'fa-exclamation-triangle',
-        info: 'fa-info-circle'
+    const toastTypes = {
+        success: { icon: 'fa-check-circle', background: 'bg-success' },
+        danger: { icon: 'fa-exclamation-circle', background: 'bg-danger' },
+        warning: { icon: 'fa-exclamation-triangle', background: 'bg-warning' },
+        info: { icon: 'fa-info-circle', background: 'bg-info' }
     };
 
+    const selectedType = toastTypes[type] || toastTypes.info;
     const toastId = 'toast-' + Date.now();
-    const toastHtml = `
-        <div id="${toastId}" class="toast bg-${type} text-white" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="5000">
-            <div class="toast-header bg-${type} text-white border-0">
-                ${title ? `<strong class="me-auto">${title}</strong>` : ''}
-                <i class="fas ${icons[type] || icons.info} me-2"></i>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Close"></button>
-            </div>
-            <div class="toast-body">${message}</div>
-        </div>
-    `;
+    const toastEl = document.createElement('div');
+    toastEl.id = toastId;
+    toastEl.className = `toast ${selectedType.background} text-white`;
+    toastEl.setAttribute('role', 'alert');
+    toastEl.setAttribute('aria-live', 'assertive');
+    toastEl.setAttribute('aria-atomic', 'true');
+    toastEl.dataset.bsDelay = '5000';
 
-    container.insertAdjacentHTML('beforeend', toastHtml);
-    const toastEl = document.getElementById(toastId);
+    const header = document.createElement('div');
+    header.className = `toast-header ${selectedType.background} text-white border-0`;
+    if (title) {
+        const titleElement = document.createElement('strong');
+        titleElement.className = 'me-auto';
+        titleElement.textContent = title;
+        header.append(titleElement);
+    }
+
+    const icon = document.createElement('i');
+    icon.className = `fas ${selectedType.icon} me-2`;
+    header.append(icon);
+
+    const closeButton = document.createElement('button');
+    closeButton.type = 'button';
+    closeButton.className = 'btn-close btn-close-white';
+    closeButton.setAttribute('data-bs-dismiss', 'toast');
+    closeButton.setAttribute('aria-label', 'Close');
+    header.append(closeButton);
+
+    const body = document.createElement('div');
+    body.className = 'toast-body';
+    body.textContent = message;
+
+    toastEl.append(header, body);
+    container.append(toastEl);
     const toast = new bootstrap.Toast(toastEl);
     toast.show();
 

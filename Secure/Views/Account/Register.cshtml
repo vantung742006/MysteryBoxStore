@@ -12,7 +12,7 @@
                     <h1 class="h2 mb-2">Tạo tài khoản</h1>
                     <p class="text-secondary mb-4">Đăng ký để lưu giỏ hàng và theo dõi đơn hàng Mystery Box.</p>
 
-                    <form asp-controller="Account" asp-action="Register" method="post" asp-antiforgery="false">
+                    <form asp-controller="Account" asp-action="Register" method="post">
                         @if (!ViewData.ModelState.IsValid)
                         {
                             <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
